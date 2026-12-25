@@ -12,10 +12,14 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
+# Apple exige Xcode 26 para subir apps y macos-15 usa Xcode 16 por omisión.
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
   # El escáner con LiDAR solo existe en el SDK de dispositivo, así que se compila aparte.
   dispositivo:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +44,7 @@ jobs:
           if-no-files-found: error
 
   simulador:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

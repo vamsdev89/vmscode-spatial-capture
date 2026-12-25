@@ -10,9 +10,13 @@ permissions:
 concurrency:
   group: testflight
 
+# Apple exige Xcode 26 para subir apps y macos-15 usa Xcode 16 por omisión.
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
   enviar:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
