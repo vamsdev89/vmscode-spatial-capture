@@ -23,12 +23,26 @@ Todo se queda en el dispositivo; no hay servidor ni cuentas. La mejora de modelo
 2. En el target `SpatialCapture`, pestaña *Signing & Capabilities*, elige tu equipo (sirve un Apple ID gratuito).
 3. Conecta el iPhone, selecciónalo como destino y ejecuta con `Cmd + R`.
 
-## Instalar sin Mac
+## Instalar con TestFlight (sin Mac)
 
-Cada ejecución del flujo *iOS* en GitHub Actions deja un artefacto `SpatialCapture-ipa` con el instalador **sin firmar**. Hay que firmarlo para que el iPhone lo acepte:
+El flujo *TestFlight* de GitHub Actions compila, firma y envía la app. Se configura una sola vez:
 
-- **TestFlight**: requiere el Apple Developer Program de pago y configurar la firma en el flujo (pendiente).
-- **Apple ID gratuito**: con una herramienta de terceros desde Windows, como Sideloadly. La app caduca a los 7 días y hay que volver a instalarla. En el iPhone hay que activar el modo de desarrollador.
+1. Inscríbete en el [Apple Developer Program](https://developer.apple.com/programs/).
+2. En [Identifiers](https://developer.apple.com/account/resources/identifiers/list), registra el App ID `com.vmscode.spatialcapture`.
+3. En [App Store Connect](https://appstoreconnect.apple.com/apps), crea la app con ese identificador.
+4. En *Usuarios y acceso > Integraciones*, crea una clave de API de equipo con rol **Admin**. Descarga el archivo `.p8`: solo se puede una vez.
+5. En GitHub, *Settings > Secrets and variables > Actions*, agrega:
+
+| Tipo | Nombre | Valor |
+| --- | --- | --- |
+| Secret | `ASC_KEY_ID` | Id de la clave |
+| Secret | `ASC_ISSUER_ID` | Issuer ID |
+| Secret | `ASC_KEY_P8` | Contenido completo del archivo `.p8` |
+| Variable | `APPLE_TEAM_ID` | Team ID de tu cuenta |
+
+Después, en *Actions > TestFlight*, pulsa *Run workflow* (aparece cuando el flujo está en `main`). Cuando Apple termine de procesar la versión, agrégate como probador interno en App Store Connect e instálala desde la app TestFlight del iPhone.
+
+El repositorio es público: nunca subas el archivo `.p8`.
 
 ## Cómo está organizado
 

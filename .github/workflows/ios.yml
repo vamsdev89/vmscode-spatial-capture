@@ -15,7 +15,7 @@ concurrency:
 jobs:
   # El escáner con LiDAR solo existe en el SDK de dispositivo, así que se compila aparte.
   dispositivo:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
           if-no-files-found: error
 
   simulador:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
       - name: Probar en el simulador
         run: |
           xcodebuild test -project SpatialCapture.xcodeproj -scheme SpatialCapture \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
             -parallel-testing-enabled NO -resultBundlePath resultado.xcresult -quiet
 
       - name: Extraer capturas

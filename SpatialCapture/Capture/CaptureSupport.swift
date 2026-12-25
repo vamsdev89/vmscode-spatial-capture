@@ -1,4 +1,5 @@
 import RealityKit
+import SwiftUI
 
 /// Object Capture usa el LiDAR y no existe en el simulador.
 @MainActor
