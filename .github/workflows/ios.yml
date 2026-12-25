@@ -1,0 +1,44 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # El escáner con LiDAR solo existe en el SDK de dispositivo, así que se compila aparte.
+      - name: Compilar para dispositivo
+        run: |
+          set -o pipefail
+          xcodebuild build -project SpatialCapture.xcodeproj -scheme SpatialCapture \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Probar en el simulador
+        run: |
+          set -o pipefail
+          xcodebuild test -project SpatialCapture.xcodeproj -scheme SpatialCapture \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -parallel-testing-enabled NO -resultBundlePath resultado.xcresult -quiet
+
+      - name: Extraer capturas
+        if: always()
+        run: xcrun xcresulttool export attachments --path resultado.xcresult --output-path capturas
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: capturas
