@@ -55,6 +55,10 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
             -parallel-testing-enabled NO -resultBundlePath resultado.xcresult -quiet
 
+      - name: Mostrar pruebas fallidas
+        if: failure()
+        run: xcrun xcresulttool get test-results summary --path resultado.xcresult --compact
+
       - name: Extraer capturas
         if: always()
         run: xcrun xcresulttool export attachments --path resultado.xcresult --output-path capturas

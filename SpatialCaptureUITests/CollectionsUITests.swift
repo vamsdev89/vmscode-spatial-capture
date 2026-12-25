@@ -51,9 +51,10 @@ final class CollectionsUITests: XCTestCase {
 
         app.buttons["Más opciones"].tap()
         app.buttons["Borrar colección"].tap()
-        let confirm = app.buttons.matching(identifier: "Borrar colección").firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        confirm.tap()
+        let warning = app.staticTexts["También se borran sus objetos, modelos y fotos. No se puede deshacer."]
+        XCTAssertTrue(warning.waitForExistence(timeout: 5))
+        capture("6-confirmar-borrado")
+        app.buttons["Borrar colección"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Colecciones"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(tile.waitForExistence(timeout: 2))
     }
