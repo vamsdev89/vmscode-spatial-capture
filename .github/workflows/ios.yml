@@ -1,0 +1,70 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+# Apple exige Xcode 26 para subir apps y macos-15 usa Xcode 16 por omisión.
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
+jobs:
+  # El escáner con LiDAR solo existe en el SDK de dispositivo, así que se compila aparte.
+  dispositivo:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar para iPhone
+        run: |
+          xcodebuild build -project SpatialCapture.xcodeproj -scheme SpatialCapture \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+
+      # Sin firmar: hay que firmarlo con un Apple ID al instalarlo.
+      - name: Empaquetar instalador
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/SpatialCapture.app Payload/
+          zip -qry SpatialCapture.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpatialCapture-ipa
+          path: SpatialCapture.ipa
+          if-no-files-found: error
+
+  simulador:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Probar en el simulador
+        run: |
+          xcodebuild test -project SpatialCapture.xcodeproj -scheme SpatialCapture \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            -parallel-testing-enabled NO -resultBundlePath resultado.xcresult -quiet
+
+      - name: Mostrar pruebas fallidas
+        if: failure()
+        run: xcrun xcresulttool get test-results summary --path resultado.xcresult --compact
+
+      - name: Extraer capturas
+        if: always()
+        run: xcrun xcresulttool export attachments --path resultado.xcresult --output-path capturas
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: capturas
